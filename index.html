@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142e37">
+  <title>Место заземления · 3D тур по дому в Дрокино</title>
+  <meta name="description" content="Осмотрите дом в Дрокино от веранды до кухни-гостиной. Девять панорам и интерактивная 3D модель показывают участок, две спальни и планировку дома.">
+  <meta name="author" content="Денис Антропов">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Место заземления · 3D тур по дому в Дрокино">
+  <meta property="og:description" content="Осмотрите дом в Дрокино от веранды до кухни-гостиной. Девять панорам и интерактивная 3D модель показывают участок, две спальни и планировку дома.">
+  <meta property="og:image" content="share.jpg">
+  <meta property="og:image:alt" content="Одноэтажный дом в Дрокино с крытой верандой и тёмной двускатной крышей">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Место заземления · 3D тур по дому в Дрокино">
+  <meta name="twitter:description" content="Осмотрите дом в Дрокино от веранды до кухни-гостиной. Девять панорам и интерактивная 3D модель показывают участок, две спальни и планировку дома.">
+  <meta name="twitter:image" content="share.jpg">
+  <meta name="twitter:image:alt" content="Одноэтажный дом в Дрокино с крытой верандой и тёмной двускатной крышей">
+  <link rel="icon" href="favicon.svg?v=dro-125-01" type="image/svg+xml">
+  <link rel="stylesheet" href="ui/estate.css?v=dro-125-01">
+  <link rel="preload" href="ui/fonts/playfair-display-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="ui/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <main id="viewer" inert aria-label="Панорама">
+    <div id="pano" tabindex="-1" aria-label="Для поворота используйте мышь, жест или стрелки клавиатуры"></div>
+    <div id="notes" role="group" aria-label="Переходы через двери"></div>
+    <header id="top" class="chrome">
+      <button class="home frosted" id="home" aria-label="К началу тура" title="К началу тура"><svg viewBox="0 0 64 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="45" cy="14" r="10" fill="#ffbf7e"/><g stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32 30 12l29 20M10 28v16h42V28M3 51h56"/><path d="M28 43V31h9v12"/></g></svg><span>Дрокино</span></button>
+      <nav id="route" class="frosted" aria-label="Короткий показ" hidden>
+        <button id="before" data-icon="left" aria-label="Предыдущий вид"></button>
+        <span id="routeStep" aria-live="polite"></span>
+        <button id="after" data-icon="right" aria-label="Следующий вид"></button>
+        <button id="leave" data-icon="x" aria-label="Закончить короткий показ"></button>
+      </nav>
+      <div class="utilities">
+        <button class="frosted" id="project" data-icon="info" aria-label="О доме" aria-haspopup="dialog"><span>О доме</span></button>
+        <div class="tools frosted">
+        <button id="copy" aria-label="Скопировать ссылку" data-icon="share"></button>
+        <button id="expand" aria-label="На весь экран" data-icon="expand"></button>
+        <button id="options" aria-label="Управление" data-icon="menu" aria-haspopup="dialog"></button>
+      </div>
+      </div>
+    </header>
+    <nav id="dock" class="chrome" aria-label="Перемещение по дому">
+      <button id="places" class="frosted" aria-haspopup="dialog">
+        <i data-icon="tiles"></i>
+        <span><small id="zone"></small><b id="where" aria-live="polite"></b></span>
+        <i data-icon="up"></i>
+      </button>
+      <button id="model" class="modelButton" data-icon="box" aria-label="3D модель дома" aria-haspopup="dialog"><span>3D модель</span></button>
+    </nav>
+    <button id="restore" hidden data-icon="eye" aria-label="Вернуть управление" class="frosted"></button>
+    <button id="stop" hidden data-icon="pause" class="frosted">Остановить</button>
+    <p id="hint" hidden role="status"></p>
+    <div id="partial" hidden><span>Часть панорамы не загрузилась</span><button id="again">Обновить</button><button id="dismiss" data-icon="x" aria-label="Закрыть"></button></div>
+  </main>
+  <section id="cover" aria-label="Заставка">
+    <div class="panels" aria-hidden="true">
+      <picture class="live"><source media="(max-aspect-ratio: 4/5)" srcset="ui/cover/front-p.jpg"><img src="ui/cover/front.jpg" fetchpriority="high" alt=""></picture>
+    </div>
+    <div class="imprint"><svg viewBox="0 0 64 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="45" cy="14" r="10" fill="#ffbf7e"/><g stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32 30 12l29 20M10 28v16h42V28M3 51h56"/><path d="M28 43V31h9v12"/></g></svg><span>Дрокино</span></div>
+    <button id="spec" aria-haspopup="dialog" data-icon="info">О доме</button>
+    <div class="introduction">
+      <h1>Место <span>заземления</span></h1>
+      <p class="traits"><span>1 этаж</span><span>2 спальни</span><span>Веранда</span></p>
+      <div class="actions">
+        <button id="start">Начать тур<i data-icon="arrow"></i></button>
+        <button id="showcase" data-icon="box" aria-haspopup="dialog">3D модель</button>
+      </div>
+    </div>
+    <div class="film">
+      <button id="jump" aria-label="Перейти к месту на фотографии"><small id="number">01</small><span id="caption">Двор</span><i data-icon="diagonal"></i></button>
+      <div class="strip" role="group" aria-label="Кадры тура"><button aria-label="Показать двор"></button><button aria-label="Показать веранду"></button><button aria-label="Показать кухню-гостиную"></button><button aria-label="Показать санузел"></button></div>
+      <div class="sliders">
+        <button id="prev" data-icon="left" aria-label="Предыдущий кадр"></button>
+        <button id="pause" data-icon="pause" aria-label="Остановить смену кадров"></button>
+        <button id="next" data-icon="right" aria-label="Следующий кадр"></button>
+      </div>
+    </div>
+  </section>
+  <dialog id="panel" aria-labelledby="heading">
+    <header><h2 id="heading"></h2><button id="close" class="disk" data-icon="x" aria-label="Закрыть"></button></header>
+    <div id="body"></div>
+  </dialog>
+  <dialog id="space" aria-labelledby="modelTitle">
+    <header>
+      <div><h2 id="modelTitle">3D модель</h2><p>Дрокино</p></div>
+      <nav id="tabs" aria-label="Вид модели">
+        <button data-mode="outside" data-icon="house">Снаружи</button>
+        <button data-mode="first" data-icon="floor1">Внутри</button>
+        <button id="furnish" aria-pressed="false" title="Пример расстановки мебели"><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10V7q0-2 2-2h12q2 0 2 2v3M5 18v2m14-2v2M6 13h12v-1a2 2 0 1 1 4 0v4q0 2-2 2H4q-2 0-2-2v-4a2 2 0 1 1 4 0Z"/></svg>С мебелью</button>
+      </nav>
+      <div class="modelActions">
+        <button id="markers" class="disk" data-icon="pins" aria-label="Скрыть точки" aria-pressed="true"></button>
+        <button id="shareModel" class="disk" data-icon="share" aria-label="Ссылка на модель"></button>
+        <button id="exitModel" class="disk" data-icon="x" aria-label="Закрыть модель"></button>
+      </div>
+    </header>
+    <div id="viewport">
+      <canvas id="doll" tabindex="0" aria-label="Модель дома. Используйте стрелки для поворота, плюс и минус для масштаба."></canvas>
+      <div id="points"></div>
+      <div id="status3d" role="status">Загружаем модель…</div>
+      <div id="tip" hidden></div>
+    </div>
+    <aside id="rail"><p id="railTitle" class="eyebrow">Панорамы</p><div id="locations"></div></aside>
+    <button id="instructions"><i data-icon="box"></i><span id="motionTip">Общий вид</span></button>
+    <div class="zoom">
+      <button id="less" data-icon="minus" aria-label="Отдалить"></button><button id="more" data-icon="plus" aria-label="Приблизить"></button>
+      <button id="align" data-icon="reset" aria-label="Исходный вид модели"></button>
+    </div>
+    <small class="fineprint">Схема по панорамам. Размеры условны.</small>
+    <div id="spaceNotice" hidden role="status"></div>
+  </dialog>
+  <div id="notice" hidden role="status"></div>
+  <div id="loading" hidden role="status">Загружаем панораму…</div>
+  <div id="error" hidden role="alert">Не удалось открыть тур. Проверьте соединение.<button class="paper" onclick="location.reload()">Повторить</button></div>
+  <noscript>Для просмотра включите JavaScript в браузере.</noscript>
+  <script src="tour.js?v=dro-125-01"></script>
+  <script src="ui/estate.js?v=dro-125-01" onerror="document.getElementById('error').hidden=false"></script>
+</body>
+</html>

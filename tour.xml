@@ -1,0 +1,383 @@
+<krpano version="1.25" title="Место заземления · Дрокино" showerrors="false" logkey="false" bgcolor="0x21232c">
+  <control mouse="drag" touch="drag" draginertia="0.08" dragfriction="0.9" bouncinglimits="false"
+           mousefovchange="1" fovspeed="3" fovfriction="0.9" zoomtocursor="false" keybcontrol="false" />
+  <autorotate enabled="false" waittime="0.4" speed="3.5" horizon="0" />
+  <display details="26" safearea="h-only" autofullscreen="false" />
+  <contextmenu fullscreen="false" versioninfo="true" touch="true">
+    <item name="plan" caption="3D модель дома" onclick="js(Estate.model());" />
+    <item name="places" caption="Все панорамы" onclick="js(Estate.gallery());" />
+    <item name="project" caption="О доме" onclick="js(Estate.info());" />
+    <item name="copy" caption="Скопировать ссылку" onclick="js(Estate.share());" />
+    <item name="author" separator="above" caption="[span class='tour-author']Панорамы · Денис Антропов[/span]" onclick="openurl('https://yarskphoto.ru',_blank);" />
+  </contextmenu>
+  <include url="arrows.xml?v=dro-125-01" />
+  <path_arrows panel="#dock" radius="21" />
+  <style name="shortcut" visible="false" enabled="false" />
+  <style name="walk" floor_navigation="true" visible="false" enabled="false" />
+  <events name="residence" keep="true" onnewpano="js(Estate.scene());" onviewchanged="js(Estate.view());"
+          onloadcomplete="js(Estate.loaded());" onloaderror="js(Estate.imageError());"
+          onblendcomplete="js(Estate.arrived());" />
+  <action name="startup" autorun="onstart">js(Estate.ready());</action>
+
+  <scene name="pano27" title="Двор" thumburl="ui/views/27.jpg">
+    <view hlookat="-73" vlookat="-8" fovtype="VFOV" fov="79" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_27/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_27/0/3/%v_%u.jpg" />
+        <right url="panos/pano_27/1/3/%v_%u.jpg" />
+        <back url="panos/pano_27/2/3/%v_%u.jpg" />
+        <left url="panos/pano_27/3/3/%v_%u.jpg" />
+        <up url="panos/pano_27/4/3/%v_%u.jpg" />
+        <down url="panos/pano_27/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_27/0/2/%v_%u.jpg" />
+        <right url="panos/pano_27/1/2/%v_%u.jpg" />
+        <back url="panos/pano_27/2/2/%v_%u.jpg" />
+        <left url="panos/pano_27/3/2/%v_%u.jpg" />
+        <up url="panos/pano_27/4/2/%v_%u.jpg" />
+        <down url="panos/pano_27/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_27/0/1/%v_%u.jpg" />
+        <right url="panos/pano_27/1/1/%v_%u.jpg" />
+        <back url="panos/pano_27/2/1/%v_%u.jpg" />
+        <left url="panos/pano_27/3/1/%v_%u.jpg" />
+        <up url="panos/pano_27/4/1/%v_%u.jpg" />
+        <down url="panos/pano_27/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_27/0/0/%v_%u.jpg" />
+        <right url="panos/pano_27/1/0/%v_%u.jpg" />
+        <back url="panos/pano_27/2/0/%v_%u.jpg" />
+        <left url="panos/pano_27/3/0/%v_%u.jpg" />
+        <up url="panos/pano_27/4/0/%v_%u.jpg" />
+        <down url="panos/pano_27/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint269" style="walk" ath="-69.263284" atv="-3.583083" linkedscene="pano26" arrival="-19,4,83" />
+    <hotspot name="spotpoint283" style="walk" ath="86.526368" atv="3.16152" linkedscene="pano28" arrival="38,1,77" />
+  </scene>
+
+  <scene name="pano26" title="Веранда" thumburl="ui/views/26.jpg">
+    <view hlookat="-19" vlookat="4" fovtype="VFOV" fov="83" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_26/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_26/0/3/%v_%u.jpg" />
+        <right url="panos/pano_26/1/3/%v_%u.jpg" />
+        <back url="panos/pano_26/2/3/%v_%u.jpg" />
+        <left url="panos/pano_26/3/3/%v_%u.jpg" />
+        <up url="panos/pano_26/4/3/%v_%u.jpg" />
+        <down url="panos/pano_26/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_26/0/2/%v_%u.jpg" />
+        <right url="panos/pano_26/1/2/%v_%u.jpg" />
+        <back url="panos/pano_26/2/2/%v_%u.jpg" />
+        <left url="panos/pano_26/3/2/%v_%u.jpg" />
+        <up url="panos/pano_26/4/2/%v_%u.jpg" />
+        <down url="panos/pano_26/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_26/0/1/%v_%u.jpg" />
+        <right url="panos/pano_26/1/1/%v_%u.jpg" />
+        <back url="panos/pano_26/2/1/%v_%u.jpg" />
+        <left url="panos/pano_26/3/1/%v_%u.jpg" />
+        <up url="panos/pano_26/4/1/%v_%u.jpg" />
+        <down url="panos/pano_26/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_26/0/0/%v_%u.jpg" />
+        <right url="panos/pano_26/1/0/%v_%u.jpg" />
+        <back url="panos/pano_26/2/0/%v_%u.jpg" />
+        <left url="panos/pano_26/3/0/%v_%u.jpg" />
+        <up url="panos/pano_26/4/0/%v_%u.jpg" />
+        <down url="panos/pano_26/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint270" style="walk" ath="20.421009" atv="1.475462" linkedscene="pano20" arrival="-6,4,81" />
+    <hotspot name="spotpoint282" style="walk" ath="-154.736855" atv="16.651078" linkedscene="pano27" arrival="107,4,82" />
+  </scene>
+
+  <scene name="pano20" title="Прихожая" thumburl="ui/views/20.jpg">
+    <view hlookat="-6" vlookat="4" fovtype="VFOV" fov="81" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_20/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_20/0/3/%v_%u.jpg" />
+        <right url="panos/pano_20/1/3/%v_%u.jpg" />
+        <back url="panos/pano_20/2/3/%v_%u.jpg" />
+        <left url="panos/pano_20/3/3/%v_%u.jpg" />
+        <up url="panos/pano_20/4/3/%v_%u.jpg" />
+        <down url="panos/pano_20/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_20/0/2/%v_%u.jpg" />
+        <right url="panos/pano_20/1/2/%v_%u.jpg" />
+        <back url="panos/pano_20/2/2/%v_%u.jpg" />
+        <left url="panos/pano_20/3/2/%v_%u.jpg" />
+        <up url="panos/pano_20/4/2/%v_%u.jpg" />
+        <down url="panos/pano_20/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_20/0/1/%v_%u.jpg" />
+        <right url="panos/pano_20/1/1/%v_%u.jpg" />
+        <back url="panos/pano_20/2/1/%v_%u.jpg" />
+        <left url="panos/pano_20/3/1/%v_%u.jpg" />
+        <up url="panos/pano_20/4/1/%v_%u.jpg" />
+        <down url="panos/pano_20/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_20/0/0/%v_%u.jpg" />
+        <right url="panos/pano_20/1/0/%v_%u.jpg" />
+        <back url="panos/pano_20/2/0/%v_%u.jpg" />
+        <left url="panos/pano_20/3/0/%v_%u.jpg" />
+        <up url="panos/pano_20/4/0/%v_%u.jpg" />
+        <down url="panos/pano_20/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint271" style="walk" ath="-5.263202" atv="17.494204" linkedscene="pano21" arrival="0,4,83" keepview="true" />
+    <hotspot name="spotpoint281" style="walk" ath="-175.789476" atv="7.798684" linkedscene="pano26" arrival="-163,6,81" />
+  </scene>
+
+  <scene name="pano21" title="Коридор" thumburl="ui/views/21.jpg">
+    <view hlookat="0" vlookat="4" fovtype="VFOV" fov="83" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_21/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_21/0/3/%v_%u.jpg" />
+        <right url="panos/pano_21/1/3/%v_%u.jpg" />
+        <back url="panos/pano_21/2/3/%v_%u.jpg" />
+        <left url="panos/pano_21/3/3/%v_%u.jpg" />
+        <up url="panos/pano_21/4/3/%v_%u.jpg" />
+        <down url="panos/pano_21/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_21/0/2/%v_%u.jpg" />
+        <right url="panos/pano_21/1/2/%v_%u.jpg" />
+        <back url="panos/pano_21/2/2/%v_%u.jpg" />
+        <left url="panos/pano_21/3/2/%v_%u.jpg" />
+        <up url="panos/pano_21/4/2/%v_%u.jpg" />
+        <down url="panos/pano_21/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_21/0/1/%v_%u.jpg" />
+        <right url="panos/pano_21/1/1/%v_%u.jpg" />
+        <back url="panos/pano_21/2/1/%v_%u.jpg" />
+        <left url="panos/pano_21/3/1/%v_%u.jpg" />
+        <up url="panos/pano_21/4/1/%v_%u.jpg" />
+        <down url="panos/pano_21/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_21/0/0/%v_%u.jpg" />
+        <right url="panos/pano_21/1/0/%v_%u.jpg" />
+        <back url="panos/pano_21/2/0/%v_%u.jpg" />
+        <left url="panos/pano_21/3/0/%v_%u.jpg" />
+        <up url="panos/pano_21/4/0/%v_%u.jpg" />
+        <down url="panos/pano_21/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint272" style="walk" ath="-105.98868" atv="12.281942" linkedscene="pano25" arrival="136,5,82" />
+    <hotspot name="spotpoint273" style="walk" ath="-1.005485" atv="7.449664" linkedscene="pano24" arrival="56,5,78" />
+    <hotspot name="spotpoint274" style="walk" ath="33.586557" atv="11.073779" linkedscene="pano23" arrival="77,8,79" />
+    <hotspot name="spotpoint275" style="walk" ath="100.357554" atv="13.892577" linkedscene="pano22" arrival="-155,5,82" />
+    <hotspot name="spotpoint280" style="walk" ath="179.597883" atv="10.671115" linkedscene="pano20" arrival="-176,4,81" keepview="true" />
+  </scene>
+
+  <scene name="pano24" title="Кухня-гостиная" thumburl="ui/views/24.jpg">
+    <view hlookat="56" vlookat="5" fovtype="VFOV" fov="78" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_24/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_24/0/3/%v_%u.jpg" />
+        <right url="panos/pano_24/1/3/%v_%u.jpg" />
+        <back url="panos/pano_24/2/3/%v_%u.jpg" />
+        <left url="panos/pano_24/3/3/%v_%u.jpg" />
+        <up url="panos/pano_24/4/3/%v_%u.jpg" />
+        <down url="panos/pano_24/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_24/0/2/%v_%u.jpg" />
+        <right url="panos/pano_24/1/2/%v_%u.jpg" />
+        <back url="panos/pano_24/2/2/%v_%u.jpg" />
+        <left url="panos/pano_24/3/2/%v_%u.jpg" />
+        <up url="panos/pano_24/4/2/%v_%u.jpg" />
+        <down url="panos/pano_24/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_24/0/1/%v_%u.jpg" />
+        <right url="panos/pano_24/1/1/%v_%u.jpg" />
+        <back url="panos/pano_24/2/1/%v_%u.jpg" />
+        <left url="panos/pano_24/3/1/%v_%u.jpg" />
+        <up url="panos/pano_24/4/1/%v_%u.jpg" />
+        <down url="panos/pano_24/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_24/0/0/%v_%u.jpg" />
+        <right url="panos/pano_24/1/0/%v_%u.jpg" />
+        <back url="panos/pano_24/2/0/%v_%u.jpg" />
+        <left url="panos/pano_24/3/0/%v_%u.jpg" />
+        <up url="panos/pano_24/4/0/%v_%u.jpg" />
+        <down url="panos/pano_24/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint278" style="walk" ath="179.195402" atv="2.214721" linkedscene="pano21" arrival="179,4,82" />
+    <hotspot name="spotpoint421" style="shortcut" ath="-171.553068" atv="3.825538" linkedscene="pano25" arrival="136,5,82" />
+    <hotspot name="spotpoint422" style="shortcut" ath="166.726434" atv="4.228202" linkedscene="pano22" arrival="-155,5,82" />
+    <hotspot name="spotpoint423" style="shortcut" ath="157.07267" atv="7.852317" linkedscene="pano23" arrival="77,8,79" />
+  </scene>
+
+  <scene name="pano25" title="Спальня 1" thumburl="ui/views/25.jpg">
+    <view hlookat="136" vlookat="5" fovtype="VFOV" fov="82" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_25/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_25/0/3/%v_%u.jpg" />
+        <right url="panos/pano_25/1/3/%v_%u.jpg" />
+        <back url="panos/pano_25/2/3/%v_%u.jpg" />
+        <left url="panos/pano_25/3/3/%v_%u.jpg" />
+        <up url="panos/pano_25/4/3/%v_%u.jpg" />
+        <down url="panos/pano_25/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_25/0/2/%v_%u.jpg" />
+        <right url="panos/pano_25/1/2/%v_%u.jpg" />
+        <back url="panos/pano_25/2/2/%v_%u.jpg" />
+        <left url="panos/pano_25/3/2/%v_%u.jpg" />
+        <up url="panos/pano_25/4/2/%v_%u.jpg" />
+        <down url="panos/pano_25/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_25/0/1/%v_%u.jpg" />
+        <right url="panos/pano_25/1/1/%v_%u.jpg" />
+        <back url="panos/pano_25/2/1/%v_%u.jpg" />
+        <left url="panos/pano_25/3/1/%v_%u.jpg" />
+        <up url="panos/pano_25/4/1/%v_%u.jpg" />
+        <down url="panos/pano_25/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_25/0/0/%v_%u.jpg" />
+        <right url="panos/pano_25/1/0/%v_%u.jpg" />
+        <back url="panos/pano_25/2/0/%v_%u.jpg" />
+        <left url="panos/pano_25/3/0/%v_%u.jpg" />
+        <up url="panos/pano_25/4/0/%v_%u.jpg" />
+        <down url="panos/pano_25/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint279" style="walk" ath="46.860487" atv="6.241683" linkedscene="pano21" arrival="71,4,84" />
+  </scene>
+
+  <scene name="pano22" title="Спальня 2" thumburl="ui/views/22.jpg">
+    <view hlookat="-155" vlookat="5" fovtype="VFOV" fov="82" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_22/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_22/0/2/%v_%u.jpg" />
+        <right url="panos/pano_22/1/2/%v_%u.jpg" />
+        <back url="panos/pano_22/2/2/%v_%u.jpg" />
+        <left url="panos/pano_22/3/2/%v_%u.jpg" />
+        <up url="panos/pano_22/4/2/%v_%u.jpg" />
+        <down url="panos/pano_22/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_22/0/1/%v_%u.jpg" />
+        <right url="panos/pano_22/1/1/%v_%u.jpg" />
+        <back url="panos/pano_22/2/1/%v_%u.jpg" />
+        <left url="panos/pano_22/3/1/%v_%u.jpg" />
+        <up url="panos/pano_22/4/1/%v_%u.jpg" />
+        <down url="panos/pano_22/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_22/0/0/%v_%u.jpg" />
+        <right url="panos/pano_22/1/0/%v_%u.jpg" />
+        <back url="panos/pano_22/2/0/%v_%u.jpg" />
+        <left url="panos/pano_22/3/0/%v_%u.jpg" />
+        <up url="panos/pano_22/4/0/%v_%u.jpg" />
+        <down url="panos/pano_22/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint277" style="walk" ath="-49.894924" atv="4.426203" linkedscene="pano21" arrival="-80,4,84" />
+  </scene>
+
+  <scene name="pano23" title="Санузел" thumburl="ui/views/23.jpg">
+    <view hlookat="77" vlookat="8" fovtype="VFOV" fov="79" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_23/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_23/0/3/%v_%u.jpg" />
+        <right url="panos/pano_23/1/3/%v_%u.jpg" />
+        <back url="panos/pano_23/2/3/%v_%u.jpg" />
+        <left url="panos/pano_23/3/3/%v_%u.jpg" />
+        <up url="panos/pano_23/4/3/%v_%u.jpg" />
+        <down url="panos/pano_23/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_23/0/2/%v_%u.jpg" />
+        <right url="panos/pano_23/1/2/%v_%u.jpg" />
+        <back url="panos/pano_23/2/2/%v_%u.jpg" />
+        <left url="panos/pano_23/3/2/%v_%u.jpg" />
+        <up url="panos/pano_23/4/2/%v_%u.jpg" />
+        <down url="panos/pano_23/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_23/0/1/%v_%u.jpg" />
+        <right url="panos/pano_23/1/1/%v_%u.jpg" />
+        <back url="panos/pano_23/2/1/%v_%u.jpg" />
+        <left url="panos/pano_23/3/1/%v_%u.jpg" />
+        <up url="panos/pano_23/4/1/%v_%u.jpg" />
+        <down url="panos/pano_23/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_23/0/0/%v_%u.jpg" />
+        <right url="panos/pano_23/1/0/%v_%u.jpg" />
+        <back url="panos/pano_23/2/0/%v_%u.jpg" />
+        <left url="panos/pano_23/3/0/%v_%u.jpg" />
+        <up url="panos/pano_23/4/0/%v_%u.jpg" />
+        <down url="panos/pano_23/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint276" style="walk" ath="-87.789602" atv="9.906299" linkedscene="pano21" arrival="-37,4,84" />
+  </scene>
+
+  <scene name="pano28" title="Улица" thumburl="ui/views/28.jpg">
+    <view hlookat="40" vlookat="0" fovtype="VFOV" fov="68" fovmin="44" fovmax="96" limitview="auto" vlookatmin="-90" vlookatmax="90" />
+    <preview url="panos/pano_28/preview.jpg" type="CUBESTRIP" striporder="FRBLUD" />
+    <image type="CUBE" multires="true" baseindex="0" tilesize="512">
+      <level tiledimagewidth="4096" tiledimageheight="4096">
+        <front url="panos/pano_28/0/3/%v_%u.jpg" />
+        <right url="panos/pano_28/1/3/%v_%u.jpg" />
+        <back url="panos/pano_28/2/3/%v_%u.jpg" />
+        <left url="panos/pano_28/3/3/%v_%u.jpg" />
+        <up url="panos/pano_28/4/3/%v_%u.jpg" />
+        <down url="panos/pano_28/5/3/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="2048" tiledimageheight="2048">
+        <front url="panos/pano_28/0/2/%v_%u.jpg" />
+        <right url="panos/pano_28/1/2/%v_%u.jpg" />
+        <back url="panos/pano_28/2/2/%v_%u.jpg" />
+        <left url="panos/pano_28/3/2/%v_%u.jpg" />
+        <up url="panos/pano_28/4/2/%v_%u.jpg" />
+        <down url="panos/pano_28/5/2/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="1024" tiledimageheight="1024">
+        <front url="panos/pano_28/0/1/%v_%u.jpg" />
+        <right url="panos/pano_28/1/1/%v_%u.jpg" />
+        <back url="panos/pano_28/2/1/%v_%u.jpg" />
+        <left url="panos/pano_28/3/1/%v_%u.jpg" />
+        <up url="panos/pano_28/4/1/%v_%u.jpg" />
+        <down url="panos/pano_28/5/1/%v_%u.jpg" />
+      </level>
+      <level tiledimagewidth="512" tiledimageheight="512">
+        <front url="panos/pano_28/0/0/%v_%u.jpg" />
+        <right url="panos/pano_28/1/0/%v_%u.jpg" />
+        <back url="panos/pano_28/2/0/%v_%u.jpg" />
+        <left url="panos/pano_28/3/0/%v_%u.jpg" />
+        <up url="panos/pano_28/4/0/%v_%u.jpg" />
+        <down url="panos/pano_28/5/0/%v_%u.jpg" />
+      </level>
+    </image>
+    <hotspot name="spotpoint169" style="walk" ath="51.578947" atv="1.47541" linkedscene="pano27" arrival="-73,-8,79" />
+  </scene>
+</krpano>

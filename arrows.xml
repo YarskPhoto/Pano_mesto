@@ -1,0 +1,571 @@
+<krpano>
+  <!-- Напольные стрелки для HTML5. Настройки переопределяются в туре после include.
+       bottom — занято от нижнего края в CSS px. panel — селектор нижних панелей. -->
+  <path_arrows container="pano" styles="path_arrow|floor_arrow|walk"
+                bottom="0" panel="[data-path-arrows-panel]"
+                lift.desktop="8" lift.handheld="0" atv="25" radius="20" />
+  <style name="path_arrow" visible="false" floor_navigation="true"
+         onclick="loadscene(get(linkedscene),null,MERGE|KEEPVIEW,BLEND(0.3));" />
+
+  <events name="path_arrows_events" keep="true"
+          onnewpano="path_arrows_sync();" onremovepano="path_arrows_clear();"
+          onviewchanged="path_arrows_view();" onresize="path_arrows_resize();"
+          onentervr="path_arrows_sync();" onexitvr="path_arrows_sync();"
+          onclick="path_arrows_click();" />
+
+  <action name="path_arrows_init" type="Javascript" autorun="preinit"><![CDATA[
+  (function (kr) {
+    'use strict';
+    const cfg = kr.get('path_arrows');
+    const stage = document.getElementById(cfg.container);
+    if (!stage) { kr.trace(3, 'path-arrows.xml: #' + cfg.container + ' отсутствует'); return; }
+    if (stage.pathArrows) stage.pathArrows.destroy();
+
+    const viewer = Array.from(stage.children).find(el => typeof el.get === 'function');
+    const originalPosition = stage.style.position;
+    const needsPosition = getComputedStyle(stage).position === 'static';
+    if (needsPosition) stage.style.position = 'relative';
+    const rad = Math.PI / 180;
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const yes = v => v === true || v === 'true';
+    const options = () => stage.pathArrowsOptions || {};
+    const coarse = matchMedia('(hover: none) and (pointer: coarse)');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.createElement('div');
+    root.className = 'path-arrows';
+    root.setAttribute('role', 'group');
+    const marker = document.createElement('div');
+    marker.className = 'sa-ring';
+    marker.setAttribute('aria-hidden', 'true');
+    marker.hidden = root.hidden = true;
+    const style = document.createElement('style');
+    // Рисунок стрелки с двумя состояниями.
+    const sprite = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80" viewBox="0 0 160 80">
+  <defs>
+    <linearGradient id="facets">
+      <stop offset="50%" stop-color="#e6e8eb"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="green-facets">
+      <stop offset="50%" stop-color="#d37b43"/>
+      <stop offset="50%" stop-color="#ffce8c"/>
+    </linearGradient>
+    <path id="arrow" d="M38.8 14 Q40 12 41.2 14
+      L71.8 66 Q73 68 70.9 67
+      L42.1 53.5 Q40 52.5 37.9 53.5
+      L9.1 67 Q7 68 8.2 66 Z"/>
+  </defs>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <use xlink:href="#arrow" transform="translate(0 2)" fill="#31271e" opacity=".55"/>
+    <use xlink:href="#arrow" fill="url(#facets)"/>
+    <use xlink:href="#arrow" transform="translate(80 2)" fill="#31271e" opacity=".55"/>
+    <use xlink:href="#arrow" transform="translate(80)" fill="url(#green-facets)"/>
+  </g>
+</svg>`);
+    style.textContent = `
+      .path-arrows {
+        position:absolute; inset:0; z-index:var(--path-z,2); box-sizing:border-box;
+        pointer-events:none; overflow:hidden; user-select:none; -webkit-user-select:none;
+        padding:env(safe-area-inset-top,0px) max(env(safe-area-inset-right,0px),var(--path-side,0px))
+                max(env(safe-area-inset-bottom,0px),var(--path-bottom,0px))
+                max(env(safe-area-inset-left,0px),var(--path-side,0px));
+      }
+      .path-arrows[hidden],.path-arrows [hidden] {display:none!important}
+      .path-arrows .sa-arrow {
+        position:absolute; top:0; left:0; width:56px; height:56px; margin:0; padding:0;
+        min-width:0; min-height:0; background:none; border:0; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        pointer-events:none; touch-action:none; box-shadow:none; appearance:none;
+      }
+      .path-arrows .sa-arrow i {position:absolute; inset:0; pointer-events:none}
+      .path-arrows .sa-arrow i::after {
+        content:""; position:absolute; inset:var(--sa-bleed,-11px);
+        background:url("` + sprite + `") no-repeat left center / 200% 100%;
+        filter:drop-shadow(0 3px 2px #0e1511cc);
+        transition:scale .15s,filter .15s;
+      }
+      .path-arrows .sa-arrow:is(.sa-hover,.sa-pressed,:focus-visible) i::after {
+        background-position:right center; scale:1.13;
+        filter:drop-shadow(0 3px 3px #000b) drop-shadow(0 0 1px white);
+      }
+      .path-arrows .sa-arrow:focus-visible {outline:3px solid var(--leaf,#cde968); outline-offset:-3px}
+      .path-arrows .sa-arrow span {
+        position:absolute; bottom:calc(100% + 5px); background:var(--dark,rgba(14,37,26,.9));
+        color:white; font:500 .875rem/1.25 Onest,Arial,sans-serif; text-align:center;
+        border-radius:14px; padding:7px 12px; box-shadow:var(--lift,0 3px 14px #06190e33);
+        width:max-content; max-width:var(--sa-label,240px); overflow-wrap:anywhere;
+        pointer-events:none; opacity:0; visibility:hidden; transition:opacity .12s;
+      }
+      .path-arrows .sa-arrow:is(.sa-hover,:focus-visible) {z-index:1}
+      .path-arrows .sa-arrow:is(.sa-hover,:focus-visible) span {opacity:1; visibility:visible}
+      .path-arrows:has(:focus-visible) .sa-hover:not(:focus-visible) span {visibility:hidden}
+      .path-arrows .sa-ring {
+        position:absolute; left:0; top:0; pointer-events:none; box-sizing:border-box;
+        border-radius:50%; width:100px; height:100px;
+        border:10px solid #ffffff99; background:radial-gradient(circle closest-side,#ffffff99 42%,transparent 44%);
+        filter:drop-shadow(0 3px 4px #31271e80);
+      }
+      .sa-pointing {cursor:pointer!important}
+      @media(prefers-reduced-motion:reduce) {
+        .path-arrows .sa-arrow i::after,.path-arrows .sa-arrow span {transition:none}
+      }
+    `;
+    root.append(style, marker);
+    stage.append(root);
+
+    let arrows = [], gates = [], panels = [], busy = [];
+    let width, height, left, right, top, bottom, scaleX, scaleY, cx, cy, heading, pitch, iconSize;
+    let mouse = null, press = null, fixed = null, hover = null, surface = null;
+    let touch = coarse.matches || yes(kr.get('device.handheld'));
+    let fade = 1, vr = false, disposed = false;
+    const controller = new AbortController();
+    const listen = (element, type, fn) => element.addEventListener(type, fn,
+      {capture:true, passive:true, signal:controller.signal});
+
+    // Внутренние координаты krpano могут отличаться от CSS px (mobilescale).
+    function project(h, v) {
+      const p = kr.spheretoscreen(h, v);
+      return p && Number.isFinite(p.x) && Number.isFinite(p.y)
+        ? {x:p.x / scaleX, y:p.y / scaleY} : null;
+    }
+    function ray(x, y) { return kr.screentosphere(x * scaleX, y * scaleY); }
+    function local(e) {
+      const box = root.getBoundingClientRect();
+      return {x:(e.clientX - box.left) * width / box.width, y:(e.clientY - box.top) * height / box.height};
+    }
+    function blocked() {
+      return disposed || vr || !arrows.length || !width || document.hidden ||
+        !!stage.closest('[inert],[hidden]') || !!options().blocked?.();
+    }
+    function inside(p, w=0, h=0) {
+      return p && p.x >= left+w && p.x <= right-w && p.y >= top+h && p.y <= bottom-h;
+    }
+    function overlaps(a, b, w, h) {
+      return Math.abs(a.x-b.x) < w + b.halfWidth && Math.abs(a.y-b.y) < h + b.halfHeight;
+    }
+    function angleDot(h, v, bearing, elevation) {
+      return Math.sin(v*rad)*Math.sin(elevation*rad) +
+             Math.cos(v*rad)*Math.cos(elevation*rad)*Math.cos((h-bearing)*rad);
+    }
+
+    // Диск на сфере. У кольца и клика одна и та же граница, в том числе у ±180°.
+    function nearest(h, v) {
+      const atv = Number(cfg.atv);
+      let score = Math.cos(Number(cfg.radius)*rad), chosen = null;
+      for (const a of arrows) {
+        const d = angleDot(h, v, a.bearing, atv);
+        if (d > score) { score = d; chosen = a; }
+      }
+      // Не предлагать проход сквозь соседнюю дверь или лестницу.
+      const distance = bearing => Math.abs((((bearing-h)%360)+540)%360-180);
+      if (chosen && gates.some(g => distance(g) < distance(chosen.bearing)+4)) return null;
+      return chosen;
+    }
+
+    function aim(p) {
+      if (!inside(p) || !fade || busy.some(b => overlaps(p,b,0,0))) return null;
+      const r = ray(p.x, p.y);
+      if (!r || !(r.y > 0)) return null;
+      const item = nearest(r.x, r.y);
+      return item && {item, x:p.x, y:p.y, h:r.x, v:r.y};
+    }
+
+    function direct(p) {
+      if (!inside(p)) return null;
+      // Ближайшая из соседних кнопок. Зона не сплющивается вместе с рисунком.
+      let chosen = null, best = Infinity;
+      for (const a of arrows) {
+        if (a.button.hidden) continue;
+        const x = p.x-a.x, y = p.y-a.y, d = x*x+y*y;
+        if (d >= best) continue;
+        // На ПК кончики крупной стрелки иногда выступают за 56 × 56.
+        if (Math.abs(x)>28 || Math.abs(y)>28) {
+          const u = Math.abs(x*a.cos + y*a.sin/a.flatten) / a.scale;
+          const v = (y*a.cos/a.flatten - x*a.sin) / a.scale;
+          if (v>29 || v< -29 || u>(v+29)*.6) continue;
+        }
+        chosen = a; best = d;
+      }
+      return chosen;
+    }
+
+    function indicate(item, element) {
+      if (hover !== item) {
+        hover?.button.classList.remove('sa-hover');
+        hover = item;
+        hover?.button.classList.add('sa-hover');
+      }
+      if (element !== surface) {
+        surface?.classList.remove('sa-pointing');
+        surface = element;
+        surface?.classList.add('sa-pointing');
+      }
+    }
+
+    function cursor() {
+      fixed = null;
+      let point = null, over = null;
+      if (!root.hidden && !blocked() && fade) {
+        if (touch) {
+          const atv = Number(cfg.atv), p = project(heading, atv);
+          const item = nearest(heading, atv);
+          if (item && inside(p)) {
+            // На низком экране оставляем кольцо перед стрелкой и над панелью.
+            const gap = height<=510 ? 34 : 44;
+            const stop = arrows.reduce((y, a) => !a.button.hidden && Math.abs(a.x-p.x)<60
+              ? Math.min(y, a.y-gap) : y, bottom-22);
+            const y = Math.min(p.y, stop);
+            const r = ray(p.x,y);
+            if (inside({x:p.x,y},36,17) && r && r.y > 0 && nearest(r.x,r.y) === item &&
+                !busy.some(b => overlaps({x:p.x,y},b,38,19))) {
+              point = {item, x:p.x, y, h:r.x, v:r.y};
+              fixed = item;
+            }
+          }
+        } else if (mouse && !press) {
+          over = direct(mouse);
+          if (!over) point = aim(mouse);
+        }
+      }
+      indicate(over, over ? mouse.element : null);
+      marker.hidden = !point;
+      if (!point) return;
+      const {x,y,h,v} = point;
+      const tangent = project(h+.1,v);
+      const turn = tangent ? Math.atan2(tangent.y-y,tangent.x-x) : 0;
+      const size = touch ? (height<=510 ? .66 : .78) : clamp(v*.03, .22, 1.3);
+      const aspect = clamp(Math.sin(v*rad),.1,.8);
+      marker.style.transform = 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) rotate('+turn+
+        'rad) scale('+size+','+(size*aspect)+')';
+    }
+
+    // При ровном взгляде стрелки занимают нижнюю полосу. Наклон вниз
+    // плавно раскрывает ее в окружность на полу. Положение кольца независимо.
+    function position() {
+      const tilt = (50 + 40*Math.abs(pitch)/90)*rad;
+      const down = Math.max(0, pitch/90);
+      const flatten = Math.cos(Math.min(68,55*(1-down)-Math.min(0,pitch)*Math.PI/4)*rad);
+      const focal = cy / Math.tan(Number(kr.get('view.vfov'))*rad/2);
+      const reach = Math.min((right-left)/2-34, Math.max(106, .60*focal));
+      const t = clamp(pitch/52,0,1);
+      const blend = t*t*(3-2*t);
+      const depth = height<=510 ? 8 : touch ? 12 : 16;
+      const lift = Math.max(0, Number(cfg.lift)||0);
+      const placed = [];
+      for (const a of arrows) {
+        const angle = (a.bearing-heading)*rad, cos = Math.cos(angle), sin = Math.sin(angle);
+        const rowX = cx + reach*sin;
+        const rowY = bottom - 30 - lift - depth*Math.max(0,cos) + Math.max(0,-pitch)*2;
+        a.x = rowX; a.y = rowY;
+        if (blend) {
+          const x = .48*sin, z = Math.cos(tilt) + .48*cos;
+          const h = heading + Math.atan2(x,z)/rad;
+          const v = Math.atan2(Math.sin(tilt),Math.hypot(x,z))/rad;
+          const p = project(h, v);
+          if (!p && arrows.length>1) { a.opacity = 0; continue; }
+          if(p){
+            a.x += blend*(p.x-rowX);
+            a.y += blend*(p.y-rowY);
+          }
+          if(arrows.length===1 && pitch>=0){
+            a.x=clamp(a.x,left+34,right-34);
+            a.y=clamp(a.y,top+32,bottom-30);
+          }
+        }
+        // В комнате с единственным выходом его направление видно и за спиной.
+        const rear = arrows.length===1 ? 1 : clamp((cos + Math.max(0,(pitch-10)/45))/.14, 0, 1);
+        const edge = Math.min(a.x-left, right-a.x, a.y-top, bottom-a.y);
+        a.opacity = Math.min(rear, clamp((edge-2)/26,0,1));
+        if (a.opacity < .05) { a.opacity = 0; continue; }
+        a.x = clamp(a.x,left+34,right-34);
+        a.y = clamp(a.y,top+32,bottom-30);
+        const size = .88 + .18*Math.abs(cos);
+        a.cos = cos; a.sin = sin; a.flatten = flatten; a.scale = size*iconSize/80;
+        a.icon.style.transform = 'scaleY('+flatten+') rotate('+angle+'rad) scale('+size+')';
+        placed.push(a);
+      }
+      // Крупные цели касания оставляем целиком на экране. Разводим близкие
+      // пары только после проекции, исходные направления для кольца не меняем.
+      placed.sort((a,b) => a.x-b.x || a.y-b.y);
+      for (let i=0; i<placed.length; i++) {
+        const a = placed[i];
+        for (const b of busy) {
+          if (!overlaps(a,b,32,32)) continue;
+          const side = a.x < b.x ? -1 : 1;
+          const x = b.x + side*(b.halfWidth+34);
+          if (x >= left+34 && x <= right-34) a.x = x;
+          else a.y = clamp(b.y-b.halfHeight-34,top+34,bottom-34);
+        }
+        for (let j=0; j<i; j++) {
+          const b = placed[j];
+          if (Math.abs(a.x-b.x)>=58 || Math.abs(a.y-b.y)>=58) continue;
+          if (Math.abs(a.y-b.y) > Math.abs(a.x-b.x)) {
+            const mid = clamp((a.y+b.y)/2,top+63,bottom-63);
+            const sign = a.y<b.y ? -1 : 1;
+            a.y = mid+sign*29; b.y = mid-sign*29;
+          } else {
+            const mid = clamp((a.x+b.x)/2,left+63,right-63);
+            b.x = mid-29; a.x = mid+29;
+          }
+        }
+      }
+      for (const a of arrows) {
+        const {button} = a;
+        button.hidden = !a.opacity;
+        button.disabled = button.hidden;
+        if (button.hidden) continue;
+        const index = options().hasLabel?.(a.spot) ? -1 : 0;
+        if (button.tabIndex !== index) button.tabIndex = index;
+        button.style.opacity = a.opacity;
+        button.style.transform = 'translate3d('+(a.x-28)+'px,'+(a.y-28)+'px,0)';
+        const tx = clamp(a.x, left+a.half+5, right-a.half-5);
+        a.tip.style.transform = 'translateX('+(tx-a.x)+'px)';
+      }
+    }
+
+    function view() {
+      if (disposed) return;
+      heading = Number(kr.get('view.hlookat'));
+      pitch = clamp(Number(kr.get('view.vlookat')),-90,90);
+      fade = clamp((pitch+40)/18,0,1);
+      if (vr) {
+        for (const a of arrows) {
+          a.spot.visible = !!fade;
+          a.spot.alpha = fade;
+        }
+      }
+      root.hidden = blocked() || !fade || right-left<68 || bottom-top<68;
+      if (root.hidden) { reset(); return; }
+      root.style.opacity = fade;
+      busy = options().avoid?.() || [];
+      position();
+      cursor();
+    }
+
+    // Размеры и отступы читаем при изменениях интерфейса, не в каждом кадре.
+    function resize() {
+      if (disposed || vr || !arrows.length) return;
+      root.hidden = false;
+      width = root.clientWidth;
+      height = root.clientHeight;
+      if (!width || !height) { root.hidden = true; return; }
+      const css = getComputedStyle(root);
+      cx = width/2; cy = height/2;
+      scaleX = Number(kr.get('stagewidth')) / width || 1;
+      scaleY = Number(kr.get('stageheight')) / height || 1;
+      left = parseFloat(css.paddingLeft);
+      right = width-parseFloat(css.paddingRight);
+      top = parseFloat(css.paddingTop);
+      bottom = height-Math.max(parseFloat(css.paddingBottom), Number(cfg.bottom)||0);
+      const box = root.getBoundingClientRect();
+      for (const panel of panels) {
+        const r = panel.getBoundingClientRect();
+        if (!r.width || !r.height || r.right <= box.left || r.left >= box.right ||
+            r.top >= box.bottom || r.bottom <= box.top || getComputedStyle(panel).visibility==='hidden') continue;
+        bottom = Math.min(bottom, (r.top-box.top)*height/box.height-6);
+      }
+      const compact = arrows.some((a,i) => arrows.some((b,j) => i<j && Math.cos((a.bearing-b.bearing)*rad)>.5));
+      iconSize = compact || touch || height<=520 || right-left<=700 ? 62 : 78;
+      root.style.setProperty('--sa-bleed', (56-iconSize)/2+'px');
+      root.style.setProperty('--sa-label', Math.max(40, right-left-36)+'px');
+      for (const a of arrows) a.button.hidden = false;
+      for (const a of arrows) a.half = a.tip.offsetWidth/2;
+      view();
+    }
+
+    function updateLabels() {
+      if (vr) return;
+      const en = document.documentElement.lang === 'en';
+      root.setAttribute('aria-label', en ? 'Floor navigation' : 'Напольные стрелки');
+      for (const {spot, button, tip} of arrows) {
+        const dest = spot.linkedscene;
+        const scene = kr.get('scene['+dest+']');
+        const text = options().label?.(spot) || (en && spot.tip_en) || spot.tip ||
+          window.vtourTransitionLabel?.(dest) || (en && scene?.title_en) || scene?.title || dest;
+        tip.textContent = text;
+        button.setAttribute('aria-label', text);
+      }
+      resize();
+    }
+
+    function activate(a, keyboard=false) {
+      if (blocked() || root.hidden || !fade || !arrows.includes(a)) return;
+      if (keyboard && a.button.hidden) return;
+      reset();
+      const navigate = options().navigate;
+      if (navigate) navigate(a.spot);
+      else {
+        kr.set('path_arrows.target',a.spot.linkedscene);
+        const blend = motion.matches ? 'NOBLEND' : 'BLEND(0.3)';
+        kr.call('loadscene(get(path_arrows.target),null,MERGE|KEEPVIEW,'+blend+');');
+      }
+      if (keyboard) (root.querySelector('button:not([hidden]):enabled:not([tabindex="-1"])') || stage).focus({preventScroll:true});
+    }
+
+    function clear() {
+      reset();
+      root.hidden = true;
+      arrows = [];
+      gates = [];
+      root.replaceChildren(style,marker);
+    }
+    function sync() {
+      if (disposed) return;
+      clear();
+      vr = yes(kr.get('webvr.isenabled'));
+      const styles = String(cfg.styles).split('|');
+      for (const spot of kr.get('hotspot').getArray()) {
+        if (!spot.linkedscene || !Number.isFinite(Number(spot.ath))) continue;
+        if (spot.sign) { gates.push(Number(spot.ath)); continue; }
+        if (!yes(spot.floor_navigation) && !String(spot.style).split('|').some(s => styles.includes(s))) continue;
+        const a = {spot, bearing:Number(spot.ath)};
+        arrows.push(a);
+        spot.visible = vr;
+        if (vr) {
+          if (!spot.url) { spot.url = sprite; spot.crop = '0|0|80|80'; spot.width = spot.height = 80; }
+          continue;
+        }
+        const button = a.button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sa-arrow';
+        button.dataset.scene = spot.linkedscene;
+        a.icon = document.createElement('i');
+        a.tip = document.createElement('span');
+        button.append(a.icon,a.tip);
+        // Поворот и щипок проходят через рисунок к плееру. Tab, Enter,
+        // пробел и экранный диктор работают через обычную HTML-кнопку.
+        button.onclick = () => activate(a,true);
+        root.append(button);
+      }
+      if (vr) view();
+      else updateLabels();
+    }
+
+    function cancel() {
+      press?.item.button.classList.remove('sa-pressed');
+      press = null;
+    }
+    function reset() {
+      cancel();
+      mouse = fixed = null;
+      indicate(null,null);
+      marker.hidden = true;
+    }
+    function target(p) {
+      if (root.hidden || blocked() || !inside(p) || busy.some(b => overlaps(p,b,0,0))) return null;
+      return direct(p) || (touch ? fixed : aim(p)?.item);
+    }
+    function panorama(element) {
+      return stage.contains(element) &&
+        !element.closest('button,a,input,select,textarea,[role="button"],[data-path-arrows-ignore]') &&
+        !kr.get('hotspot').getArray().some(spot => spot.visible && spot.enabled && (spot.hovering || spot.pressed));
+    }
+    function down(e) {
+      cancel();
+      if (!e.isPrimary || e.button !== 0 || root.hidden || blocked() || !panorama(e.target)) return;
+      if (touch !== (e.pointerType === 'touch')) {
+        touch = e.pointerType === 'touch';
+        mouse = null;
+        resize();
+      }
+      const p = local(e), item = target(p);
+      if (!item) return;
+      press = {item, surface:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp};
+      if (item === direct(p)) item.button.classList.add('sa-pressed');
+      cursor();
+    }
+    function moved(e) {
+      return press && (e.pointerId !== press.id ||
+        Math.hypot(e.clientX-press.x, e.clientY-press.y) > 8);
+    }
+    function move(e) {
+      if (press?.released || moved(e)) cancel();
+      if (e.pointerType === 'touch' || root.hidden) return;
+      const active = !e.buttons && panorama(e.target);
+      if (active && touch) { touch = false; resize(); }
+      mouse = active ? {...local(e),element:e.target} : null;
+      cursor();
+    }
+    function up(e) {
+      if (!press) return;
+      press.item.button.classList.remove('sa-pressed');
+      // Закрытие контекстного меню может сменить слой под указателем.
+      if (moved(e) || e.timeStamp-press.time > 600 || e.target !== press.surface ||
+          !stage.contains(press.surface) || target(local(e)) !== press.item) cancel();
+      else press.released = true;
+      cursor();
+    }
+    // Ждем штатного onclick панорамы, чтобы отдать приоритет слоям и меткам krpano.
+    function click() {
+      const tap = press;
+      cancel();
+      if (tap?.released) activate(tap.item);
+    }
+
+    const sizes = new ResizeObserver(resize);
+    const changes = new MutationObserver(resize);
+    function observe() {
+      sizes.disconnect();
+      changes.disconnect();
+      panels = cfg.panel ? Array.from(document.querySelectorAll(cfg.panel)) : [];
+      sizes.observe(stage);
+      for (let parent = stage; parent; parent = parent.parentElement) {
+        changes.observe(parent,{attributes:true,attributeFilter:['inert','hidden','class']});
+      }
+      for (const panel of panels) {
+        sizes.observe(panel);
+        changes.observe(panel,{attributes:true,attributeFilter:['style','class','hidden']});
+      }
+      resize();
+    }
+    function destroy() {
+      disposed = true;
+      controller.abort();
+      sizes.disconnect();
+      changes.disconnect();
+      removal.disconnect();
+      clear();
+      root.remove();
+      if (needsPosition && stage.style.position==='relative') stage.style.position = originalPosition;
+      if (stage.pathArrows === api) delete stage.pathArrows;
+      if (kr.floorArrowControls === api) delete kr.floorArrowControls;
+    }
+    const removal = new MutationObserver(() => {
+      if (!stage.isConnected || !root.isConnected || (viewer && !viewer.isConnected)) destroy();
+    });
+    removal.observe(stage,{childList:true});
+    if (stage.parentNode) removal.observe(stage.parentNode,{childList:true});
+    const api = {sync, clear, resize:observe, updateView:view, updateLabels, click, reset, destroy};
+    kr.floorArrowControls = stage.pathArrows = api;
+    observe();
+    listen(window,'pointerdown',down);
+    listen(window,'pointermove',move);
+    listen(window,'pointerup',up);
+    listen(window,'pointercancel',cancel);
+    listen(window,'contextmenu',reset);
+    listen(window,'blur',e => { if (e.target === window) reset(); });
+    listen(window,'focus',e => { if (e.target === window) view(); });
+    listen(window,'wheel',cancel);
+    listen(document,'visibilitychange',view);
+    listen(stage,'pointerleave',e => {
+      if (e.pointerType !== 'touch' && e.target === stage) { mouse = null; cursor(); }
+    });
+    document.fonts?.ready.then(resize);
+  })(krpano);
+  ]]></action>
+  <action name="path_arrows_sync" type="Javascript"><![CDATA[
+    krpano.floorArrowControls?.sync();
+  ]]></action>
+  <action name="path_arrows_clear" type="Javascript"><![CDATA[
+    krpano.floorArrowControls?.clear();
+  ]]></action>
+  <action name="path_arrows_view" type="Javascript"><![CDATA[
+    krpano.floorArrowControls?.updateView();
+  ]]></action>
+  <action name="path_arrows_resize" type="Javascript"><![CDATA[
+    krpano.floorArrowControls?.resize();
+  ]]></action>
+  <action name="path_arrows_click" type="Javascript"><![CDATA[
+    krpano.floorArrowControls?.click();
+  ]]></action>
+</krpano>
